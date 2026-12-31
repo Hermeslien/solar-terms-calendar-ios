@@ -30,6 +30,7 @@ struct MonthPage: View {
                             .padding(.horizontal, -12)
                     }
                 }
+                footer
             }
             .padding(.horizontal, 16)
             .padding(.top, 4)
@@ -37,6 +38,16 @@ struct MonthPage: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollIndicators(.hidden)
+    }
+
+    private var footer: some View {
+        HStack(spacing: 20) {
+            Link("隱私權政策", destination: AppLinks.privacy)
+            Link("使用說明與支援", destination: AppLinks.support)
+        }
+        .font(.system(size: 13))
+        .tint(Theme.dim)
+        .frame(minHeight: 44)
     }
 
     private var monthCard: some View {
