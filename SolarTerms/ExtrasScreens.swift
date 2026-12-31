@@ -8,6 +8,8 @@ private struct ExtrasLayout<Rows: View>: View {
     let addLabel: String
     let color: Color
     let onAdd: () -> Void
+    /// 標題與清單之間的內容，例如待辦的快速新增。
+    var accessory: AnyView?
     @ViewBuilder let rows: Rows
 
     var body: some View {
@@ -32,6 +34,8 @@ private struct ExtrasLayout<Rows: View>: View {
             }
             .padding(.leading, 20)
             .padding(.trailing, 8)
+
+            if let accessory { accessory }
 
             if isEmpty {
                 VStack(spacing: 8) {
@@ -126,6 +130,68 @@ private func deleteButton(_ action: @escaping () -> Void) -> some View {
     Button(role: .destructive, action: action) { Label("刪除", systemImage: "trash") }.tint(.red)
 }
 
+/// 待辦頁上方的快速新增：輸入內容、選日期、加入。
+private struct TodoQuickAdd: View {
+    let today: CalendarDay
+    @Environment(CalendarStore.self) private var store
+    @State private var title = ""
+    @State private var day: CalendarDay
+    @FocusState private var focused: Bool
+
+    init(today: CalendarDay) {
+        self.today = today
+        _day = State(initialValue: today)
+    }
+
+    private var cleanTitle: String {
+        String(title.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField("要做什麼？", text: $title)
+                .font(.system(size: 17))
+                .focused($focused)
+                .submitLabel(.done)
+                .onSubmit(add)
+                .frame(minHeight: 36)
+            Divider()
+            HStack(spacing: 12) {
+                DatePicker("日期", selection: Binding(
+                    get: { day.date() }, set: { day = CalendarDay(date: $0) }
+                ), displayedComponents: .date)
+                    .datePickerStyle(.compact)
+                    .labelsHidden()
+                    .accessibilityLabel("待辦日期")
+                Spacer(minLength: 0)
+                Button("加入", action: add)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(cleanTitle.isEmpty)
+            }
+            Text(verbatim: "\(day.shortText) · \(day.relativeText(to: today)) · \(Lunar.info(for: day)?.line ?? "")")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Theme.todo)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.white))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .onChange(of: today) { old, new in if day == old { day = new } }
+    }
+
+    private func add() {
+        guard !cleanTitle.isEmpty else { return }
+        do {
+            try store.save(TodoItem(title: cleanTitle, dueDay: day))
+            title = ""
+            focused = false
+        } catch {
+            store.problem = "儲存失敗，請再試一次。"
+        }
+    }
+}
+
 struct TodoScreen: View {
     let today: CalendarDay
     @Environment(CalendarStore.self) private var store
@@ -134,7 +200,8 @@ struct TodoScreen: View {
     var body: some View {
         ExtrasLayout(
             title: "待辦事項", count: store.openTodoCount, isEmpty: store.todos.isEmpty,
-            addLabel: "新增待辦事項", color: Theme.todo, onAdd: { editing = TodoItem(title: "") }
+            addLabel: "新增待辦事項", color: Theme.todo, onAdd: { editing = TodoItem(title: "") },
+            accessory: AnyView(TodoQuickAdd(today: today))
         ) {
             ForEach(store.todos) { todo in
                 let overdue = !todo.done && (todo.dueDay.map { $0 < today } ?? false)
