@@ -12,7 +12,15 @@ private struct ExtrasLayout<Rows: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 10) {
+                Text(title)
+                    .font(.system(size: 26, weight: .heavy))
+                    .foregroundStyle(color)
+                    .accessibilityAddTraits(.isHeader)
+                Text(verbatim: "\(count)")
+                    .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(Theme.dim)
+                    .accessibilityLabel("\(count) 項")
                 Spacer()
                 Button(action: onAdd) {
                     Image(systemName: "plus")
@@ -22,20 +30,8 @@ private struct ExtrasLayout<Rows: View>: View {
                 }
                 .accessibilityLabel(addLabel)
             }
-            .padding(.horizontal, 16)
-            HStack(alignment: .firstTextBaseline) {
-                Text(title)
-                    .font(.system(size: 26, weight: .heavy))
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Text(verbatim: "\(count)")
-                    .font(.system(size: 28, weight: .light).monospacedDigit())
-                    .foregroundStyle(Theme.dim)
-                    .accessibilityLabel("\(count) 項")
-            }
-            .foregroundStyle(color)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 8)
+            .padding(.leading, 20)
+            .padding(.trailing, 8)
 
             if isEmpty {
                 VStack(spacing: 8) {
@@ -55,6 +51,7 @@ private struct ExtrasLayout<Rows: View>: View {
                     .listRowBackground(Color.white)
                 }
                 .listStyle(.insetGrouped)
+                .contentMargins(.top, 8, for: .scrollContent)
                 .scrollContentBackground(.hidden)
             }
         }
@@ -102,7 +99,11 @@ private struct CheckRow: View {
                             .font(.system(size: 17))
                             .foregroundStyle(done ? Theme.dim : Theme.text)
                         if let dateText {
-                            Text(verbatim: dateText).font(.system(size: 13).monospacedDigit()).foregroundStyle(dateColor)
+                            HStack(spacing: 4) {
+                                Image(systemName: "calendar").font(.system(size: 11)).accessibilityHidden(true)
+                                Text(verbatim: dateText).font(.system(size: 13).monospacedDigit())
+                            }
+                            .foregroundStyle(dateColor)
                         }
                         if let note {
                             Text(verbatim: note).font(.system(size: 13)).foregroundStyle(Theme.dim).lineLimit(1)
@@ -141,7 +142,7 @@ struct TodoScreen: View {
                     title: todo.title, done: todo.done,
                     dateText: todo.dueDay.map {
                         "\($0.shortText) · \($0.relativeText(to: today))\(overdue ? "，已逾期" : "")"
-                    },
+                    } ?? "未設定日期",
                     dateColor: overdue ? Theme.warning : !todo.done && todo.dueDay == today ? Theme.todo : Theme.dim,
                     color: Theme.todoBright,
                     onToggle: { withAnimation { store.toggle(todo) } }, onOpen: { editing = todo }

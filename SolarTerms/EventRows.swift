@@ -126,7 +126,7 @@ struct DayAgenda: View {
         }
     }
 
-    private var rowDivider: some View { Divider().padding(.leading, 80) }
+    private var rowDivider: some View { Divider().padding(.leading, 84).padding(.trailing, 12) }
 }
 
 struct SearchResults: View {

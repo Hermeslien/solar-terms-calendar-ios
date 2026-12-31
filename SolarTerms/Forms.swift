@@ -219,7 +219,8 @@ struct TodoForm: View {
 
     init(todo: TodoItem, today: CalendarDay) {
         _todo = State(initialValue: todo)
-        _hasDate = State(initialValue: todo.dueDay != nil)
+        // 新待辦預設帶入今天，不需要日期時可關閉。
+        _hasDate = State(initialValue: todo.id == 0 || todo.dueDay != nil)
         _day = State(initialValue: todo.dueDay ?? today)
     }
 
@@ -236,7 +237,7 @@ struct TodoForm: View {
         ) {
             Section { TitleField(prompt: "待辦事項", text: $todo.title, autofocus: todo.id == 0) }
             Section {
-                Toggle("設定到期日", isOn: $hasDate.animation()).tint(.green)
+                Toggle("日期", isOn: $hasDate.animation()).tint(.green)
                 if hasDate { DayPicker(label: "到期日", day: $day) }
             }
         }
