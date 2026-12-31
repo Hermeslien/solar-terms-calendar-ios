@@ -79,21 +79,6 @@ private struct TitleField: View {
     }
 }
 
-private struct DayPicker: View {
-    let label: String
-    @Binding var day: CalendarDay
-
-    private static let range =
-        CalendarDay(dayNumber: CalendarDay.supportedDays.lowerBound).date()
-        ... CalendarDay(dayNumber: CalendarDay.supportedDays.upperBound - 1).date()
-
-    var body: some View {
-        DatePicker(
-            label, selection: Binding(get: { day.date() }, set: { day = CalendarDay(date: $0) }),
-            in: Self.range, displayedComponents: .date)
-    }
-}
-
 private struct TimePicker: View {
     let label: String
     let day: CalendarDay
@@ -183,7 +168,7 @@ struct EventForm: View {
             }
             Section {
                 Toggle("全天", isOn: $isAllDay.animation()).tint(.green)
-                DayPicker(label: event.isRepeating ? "開始日期" : "日期", day: $event.day)
+                LunarDateRow(label: event.isRepeating ? "開始日期" : "日期", day: $event.day)
                 if !isAllDay {
                     TimePicker(label: "開始", day: event.day, minutes: startMinutes)
                     TimePicker(label: "結束", day: event.day, minutes: $endMinutes, earliest: minutes)
@@ -238,7 +223,7 @@ struct TodoForm: View {
             Section { TitleField(prompt: "待辦事項", text: $todo.title, autofocus: todo.id == 0) }
             Section {
                 Toggle("日期", isOn: $hasDate.animation()).tint(.green)
-                if hasDate { DayPicker(label: "到期日", day: $day) }
+                if hasDate { LunarDateRow(label: "到期日", day: $day) }
             }
         }
     }
@@ -269,7 +254,7 @@ struct CountdownForm: View {
                 TitleField(prompt: "倒數名稱", text: $countdown.title, autofocus: countdown.id == 0)
                 TextField("備註", text: $note)
             }
-            Section { DayPicker(label: "目標日期", day: $countdown.day) }
+            Section { LunarDateRow(label: "目標日期", day: $countdown.day) }
         }
     }
 }
@@ -313,7 +298,7 @@ struct ReminderForm: View {
                 TextField("備註", text: $note)
             }
             Section {
-                DayPicker(label: "日期", day: $reminder.day)
+                LunarDateRow(label: "日期", day: $reminder.day)
                 Toggle("設定時間", isOn: $hasTime.animation()).tint(.green)
                 if hasTime { TimePicker(label: "提醒時間", day: reminder.day, minutes: $minutes) }
             } footer: {

@@ -157,12 +157,7 @@ private struct TodoQuickAdd: View {
                 .frame(minHeight: 36)
             Divider()
             HStack(spacing: 12) {
-                DatePicker("日期", selection: Binding(
-                    get: { day.date() }, set: { day = CalendarDay(date: $0) }
-                ), displayedComponents: .date)
-                    .datePickerStyle(.compact)
-                    .labelsHidden()
-                    .accessibilityLabel("待辦日期")
+                LunarDateButton(day: $day)
                 Spacer(minLength: 0)
                 Button("加入", action: add)
                     .buttonStyle(.borderedProminent)
