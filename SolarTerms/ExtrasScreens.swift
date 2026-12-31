@@ -100,8 +100,8 @@ private struct CheckRow: View {
                             .foregroundStyle(done ? Theme.dim : Theme.text)
                         if let dateText {
                             HStack(spacing: 4) {
-                                Image(systemName: "calendar").font(.system(size: 11)).accessibilityHidden(true)
-                                Text(verbatim: dateText).font(.system(size: 13).monospacedDigit())
+                                Image(systemName: "calendar").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
+                                Text(verbatim: dateText).font(.system(size: 15, weight: .semibold).monospacedDigit())
                             }
                             .foregroundStyle(dateColor)
                         }

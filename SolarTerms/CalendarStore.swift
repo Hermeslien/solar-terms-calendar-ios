@@ -209,6 +209,9 @@ final class CalendarStore {
 
     var openTodoCount: Int { db.todos.count { !$0.done } }
 
+    /// 某日未完成的待辦數。
+    func openTodoCount(on day: CalendarDay) -> Int { db.todos.count { !$0.done && $0.dueDay == day } }
+
     func save(_ todo: TodoItem) throws {
         try commit { Self.upsert(todo, id: \.id, in: \.todos, db: &$0) }
     }

@@ -165,6 +165,7 @@ private struct DayCell: View {
         let isHoliday = info?.isHoliday ?? false
         let isTerm = info?.term != nil
         let label = info?.shortSpecial ?? info?.cellLabel ?? " "
+        let todoCount = store.openTodoCount(on: day)
         let isStrong = info?.shortSpecial != nil || info?.isLunarMonthStart == true
         VStack(spacing: 1) {
             Text(verbatim: "\(day.day)")
@@ -187,10 +188,13 @@ private struct DayCell: View {
                 RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.accent, lineWidth: 2)
             }
         }
+        .overlay(alignment: .topTrailing) {
+            if todoCount > 0 { TodoBadge(count: todoCount).offset(x: 2, y: -2) }
+        }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "\(day.year)年\(day.month)月\(day.day)日 星期\(day.weekdayName)，\(info?.line ?? "")\(isToday ? "，今天" : "")\(store.hasItems(on: day) ? "，有安排" : "")"
+            "\(day.year)年\(day.month)月\(day.day)日 星期\(day.weekdayName)，\(info?.line ?? "")\(isToday ? "，今天" : "")\(store.hasItems(on: day) ? "，有安排" : "")\(todoCount > 0 ? "，\(todoCount) 件待辦" : "")"
         )
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
@@ -213,5 +217,22 @@ private struct DayCell: View {
         if isHoliday { return Theme.holiday }
         if isTerm { return Theme.termText }
         return inMonth ? Theme.dim : Theme.faint
+    }
+}
+
+/// 日期右上角的橘色待辦數量。
+struct TodoBadge: View {
+    let count: Int
+
+    var body: some View {
+        Text(verbatim: "\(min(count, 99))")
+            .font(.system(size: 11, weight: .bold).monospacedDigit())
+            .foregroundStyle(.white)
+            .padding(.horizontal, 4)
+            .frame(minWidth: 17, minHeight: 17)
+            .background(Capsule().fill(Theme.todo))
+            .overlay(Capsule().strokeBorder(.white, lineWidth: 1))
+            .fixedSize()
+            .accessibilityHidden(true)
     }
 }

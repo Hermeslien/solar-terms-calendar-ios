@@ -7,6 +7,7 @@ struct WeekStrip: View {
     let selected: CalendarDay
     let today: CalendarDay
     let onPick: (CalendarDay) -> Void
+    @Environment(CalendarStore.self) private var store
 
     var body: some View {
         HStack(spacing: 0) {
@@ -24,6 +25,7 @@ struct WeekStrip: View {
     private func cell(_ day: CalendarDay) -> some View {
         let info = Lunar.info(for: day)
         let isToday = day == today, isSelected = day == selected
+        let todoCount = store.openTodoCount(on: day)
         let base = info?.isHoliday == true ? Theme.holiday : day.isWeekend ? Theme.dim : Theme.text
         return VStack(spacing: 3) {
             Text("週" + day.weekdayName)
@@ -36,12 +38,15 @@ struct WeekStrip: View {
                 .background {
                     if isSelected { Circle().fill(isToday ? Theme.accent : Theme.selectedDay) }
                 }
+                .overlay(alignment: .topTrailing) {
+                    if todoCount > 0 { TodoBadge(count: todoCount).offset(x: 5, y: -3) }
+                }
             Text(info?.shortSpecial ?? info?.cellLabel ?? " ").font(.system(size: 11)).lineLimit(1).foregroundStyle(base)
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(day.month)月\(day.day)日 星期\(day.weekdayName)\(isToday ? "，今天" : "")")
+        .accessibilityLabel("\(day.month)月\(day.day)日 星期\(day.weekdayName)\(isToday ? "，今天" : "")\(todoCount > 0 ? "，\(todoCount) 件待辦" : "")")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }
